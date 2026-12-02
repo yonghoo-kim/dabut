@@ -266,7 +266,8 @@
     "accountDeleteHint": "Deleting your account removes your events, ledger entries and categories, and unlinks you from your partner. Entries your partner created stay in their account.",
     "nicknameSection": "Nickname",
     "paymentMethodsSection": "Payment methods",
-    "monthlyGoalSection": "This month's spending goal"
+    "monthlyGoalSection": "This month's spending goal",
+    "recurringSection": "Recurring expenses"
   },
   "paymentMethods": {
     "empty": "No payment methods yet",
@@ -323,7 +324,9 @@
     "monthlyGoalSaved": "Spending goal saved",
     "monthlyGoalFailed": "Couldn't save that. Please try again",
     "monthlyGoalNoConnection": "Connect with a partner first to set a shared goal",
-    "savedCelebrate": "Saved!"
+    "savedCelebrate": "Saved!",
+    "recurringSaved": "Recurring expense saved",
+    "recurringCreatedToday": "Saved — today's entry was added too"
   },
   "daySummary": {
     "mine": "My events",
@@ -454,5 +457,34 @@
     "cancel": "Cancel",
     "mismatch": "The confirmation text doesn't match",
     "failed": "Couldn't delete your account. Please try again later"
+  },
+  "recurring": {
+    "hint": "Added to your ledger automatically on that day every month. Days a month doesn't have (like the 31st) use the month's last day.",
+    "empty": "No recurring expenses yet",
+    "addButton": "Add recurring expense",
+    "monthly": "Every month on",
+    "daySuffix": "",
+    "dayLabel": "Day",
+    "amountLabel": "Amount",
+    "amountPlaceholder": "Amount (e.g. 55000)",
+    "categoryLabel": "Category",
+    "categoryPlaceholder": "Choose a category",
+    "memoLabel": "Memo",
+    "memoPlaceholder": "Memo (e.g. Rent, Netflix) · optional",
+    "paymentMethodLabel": "Payment method",
+    "paymentMethodPlaceholder": "Payment method (optional)",
+    "everyMonth": "Monthly on day {day}",
+    "next": "next {month}/{day}",
+    "untitled": "Recurring expense",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "deleteConfirm": "Tap again to delete",
+    "invalidDay": "Choose a day",
+    "invalidAmount": "Enter a valid amount",
+    "categoryRequired": "Choose a category",
+    "memoTooLong": "Memo is too long",
+    "notAuthenticated": "Please sign in",
+    "failed": "Something went wrong"
   }
 }

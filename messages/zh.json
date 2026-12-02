@@ -266,7 +266,8 @@
     "accountDeleteHint": "删除账户后，你的日程、账本记录和分类都会被删除，并解除与对方的连接。对方创建的记录会保留在对方账户中。",
     "nicknameSection": "昵称",
     "paymentMethodsSection": "支付方式",
-    "monthlyGoalSection": "本月目标支出额"
+    "monthlyGoalSection": "本月目标支出额",
+    "recurringSection": "定期支出"
   },
   "paymentMethods": {
     "empty": "还没有添加支付方式",
@@ -323,7 +324,9 @@
     "monthlyGoalSaved": "已保存目标支出额",
     "monthlyGoalFailed": "保存失败，请稍后再试",
     "monthlyGoalNoConnection": "与对方连接后才能设置共同目标",
-    "savedCelebrate": "已保存！"
+    "savedCelebrate": "已保存！",
+    "recurringSaved": "已添加定期支出",
+    "recurringCreatedToday": "已添加，今天的记录也已加入"
   },
   "daySummary": {
     "mine": "我的日程",
@@ -454,5 +457,34 @@
     "cancel": "取消",
     "mismatch": "确认文字不一致",
     "failed": "无法删除账户，请稍后再试"
+  },
+  "recurring": {
+    "hint": "每月到了设定的日期会自动记入账本。没有的日期（如31日）会记在当月最后一天。",
+    "empty": "还没有定期支出",
+    "addButton": "添加定期支出",
+    "monthly": "每月",
+    "daySuffix": "日",
+    "dayLabel": "日期",
+    "amountLabel": "金额",
+    "amountPlaceholder": "金额（例：55000）",
+    "categoryLabel": "分类",
+    "categoryPlaceholder": "选择分类",
+    "memoLabel": "备注",
+    "memoPlaceholder": "备注（例：房租、Netflix）· 可选",
+    "paymentMethodLabel": "支付方式",
+    "paymentMethodPlaceholder": "支付方式（可选）",
+    "everyMonth": "每月{day}日",
+    "next": "下次 {month}月{day}日",
+    "untitled": "定期支出",
+    "cancel": "取消",
+    "save": "保存",
+    "delete": "删除",
+    "deleteConfirm": "再点一次删除",
+    "invalidDay": "请选择日期",
+    "invalidAmount": "请输入正确的金额",
+    "categoryRequired": "请选择分类",
+    "memoTooLong": "备注太长了",
+    "notAuthenticated": "请先登录",
+    "failed": "处理失败"
   }
 }

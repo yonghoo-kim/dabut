@@ -16,12 +16,20 @@ describe("detectPaymentBrand", () => {
     ["Seoul Pay", "seoulpay"],
     ["대한항공 030", "hyundai"],
     ["현대카드", "hyundai"],
+    ["네이버포인트", "naverpoint"],
+    ["네이버 포인트", "naverpoint"],
+    ["네이버페이 포인트", "naverpoint"],
+    ["토스포인트", "tosspoint"],
+    ["토스 포인트", "tosspoint"],
+    ["삼성카드 포인트", "point"],
+    ["L.POINT", "point"],
   ])("%s -> %s", (name, key) => {
     expect(detectPaymentBrand(name)).toBe(key);
   });
 
   it("returns null for unknown, empty, or missing names", () => {
     expect(detectPaymentBrand("현금")).toBeNull();
+    expect(detectPaymentBrand("토스뱅크 체크카드")).toBeNull();
     expect(detectPaymentBrand("")).toBeNull();
     expect(detectPaymentBrand(null)).toBeNull();
     expect(detectPaymentBrand(undefined)).toBeNull();

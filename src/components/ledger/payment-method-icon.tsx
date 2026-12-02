@@ -1,7 +1,7 @@
 "use client";
 
 import { Banknote, CreditCard, type LucideIcon } from "lucide-react";
-import { PAYMENT_BRANDS, detectPaymentBrand } from "./payment-brand";
+import { PAYMENT_BRANDS, detectPaymentBrand, isPointBrand } from "./payment-brand";
 
 /**
  * Payment method icons. `payment_methods.icon` stores one of these two keys
@@ -20,6 +20,18 @@ export { PAYMENT_BRANDS, detectPaymentBrand };
 
 function BrandIcon({ brand, className, strokeWidth }: { brand: string; className: string; strokeWidth: number }) {
   const def = PAYMENT_BRANDS.find((x) => x.key === brand);
+  if (isPointBrand(brand)) {
+    // 포인트: 동그란 코인 + 굵은 "P" — 카드(사각형)와 한눈에 구분된다.
+    return (
+      <svg aria-hidden viewBox="0 0 24 24" className={`shrink-0 ${className}`}>
+        <circle cx="12" cy="12" r="11.5" fill={def?.color} />
+        <circle cx="12" cy="12" r="9" fill="none" stroke={def?.fg} strokeOpacity={0.45} strokeWidth={1.2} />
+        <text x="12" y="16.6" textAnchor="middle" fontSize="13" fontWeight={900} fill={def?.fg} fontFamily="system-ui, sans-serif">
+          P
+        </text>
+      </svg>
+    );
+  }
   return (
     <span
       aria-hidden

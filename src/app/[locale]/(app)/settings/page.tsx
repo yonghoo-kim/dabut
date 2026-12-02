@@ -12,11 +12,12 @@ import { DeleteAccount } from "@/components/settings/delete-account";
 import { NicknameEditor } from "@/components/settings/nickname-editor";
 import { PaymentMethodsManager } from "@/components/settings/payment-methods-manager";
 import { MonthlyGoalManager } from "@/components/settings/monthly-goal-manager";
+import { RecurringExpensesManager } from "@/components/settings/recurring-expenses-manager";
 import type { PaymentMethod } from "@/lib/actions/payment-methods";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card } from "@/components/ui/card";
 import { useTranslations } from "next-intl";
-import { CreditCard, HeartHandshake, Smile, Target } from "lucide-react";
+import { CalendarClock, CreditCard, HeartHandshake, Smile, Target } from "lucide-react";
 import { PasswordGate } from "@/components/settings/password-gate";
 import { DailyDigestSettings } from "@/components/settings/daily-digest-settings";
 
@@ -255,6 +256,13 @@ function SettingsPageContent() {
           <CreditCard aria-hidden className="size-5 text-brand" strokeWidth={2} /> {t("paymentMethodsSection")}
         </h2>
         <PaymentMethodsManager initialMethods={paymentMethods} />
+      </Card>
+
+      <Card className="flex flex-col gap-4">
+        <h2 className="flex items-center gap-2 text-base font-bold text-ink">
+          <CalendarClock aria-hidden className="size-5 text-brand" strokeWidth={2} /> {t("recurringSection")}
+        </h2>
+        <RecurringExpensesManager paymentMethods={paymentMethods} />
       </Card>
 
       {telegramConnected && (

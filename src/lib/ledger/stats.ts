@@ -192,7 +192,8 @@ export function computeTopExpenses(transactions: StatsTransaction[], start: stri
     }));
 }
 
-export const ENGEL_KEYWORDS = ["외식", "마트", "배달", "편의점"] as const;
+/** 표시 단위. "마트·편의점"처럼 ·로 묶인 항목은 각 부분(마트, 편의점) 중 하나라도 이름에 있으면 해당한다. */
+export const ENGEL_KEYWORDS = ["외식", "마트·편의점", "배달"] as const;
 export type EngelBandKey = "veryLow" | "low" | "normal" | "high" | "veryHigh";
 
 export function engelBand(pct: number): EngelBandKey {
@@ -212,14 +213,14 @@ export type EngelIndex = {
   breakdown: { name: string; amount: number }[];
 };
 
-/** (외식 + 마트 + 배달 + 편의점 지출) / 전체 지출 * 100 over the range. */
+/** (외식 + 마트·편의점 + 배달 지출) / 전체 지출 * 100 over the range. */
 export function computeEngelIndex(transactions: StatsTransaction[], start: string, end: string): EngelIndex {
   let total = 0;
   const byKeyword = new Map<string, number>(ENGEL_KEYWORDS.map((k) => [k, 0]));
   for (const tx of transactions) {
     if (tx.type !== "expense" || !inRange(tx.occurredAt, start, end)) continue;
     total += tx.amount;
-    const keyword = ENGEL_KEYWORDS.find((k) => tx.categoryName?.includes(k));
+    const keyword = ENGEL_KEYWORDS.find((k) => k.split("·").some((part) => tx.categoryName?.includes(part)));
     if (keyword) byKeyword.set(keyword, (byKeyword.get(keyword) ?? 0) + tx.amount);
   }
   const breakdown = ENGEL_KEYWORDS.map((name) => ({ name: name as string, amount: byKeyword.get(name) ?? 0 }));

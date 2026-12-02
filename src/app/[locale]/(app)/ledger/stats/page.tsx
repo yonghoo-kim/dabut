@@ -2,6 +2,7 @@ import { Check, ChevronLeft, Siren, TriangleAlert } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { format } from "date-fns";
 import { createClient } from "@/lib/supabase/server";
+import { runDueRecurringExpenses } from "@/lib/ledger/run-recurring";
 import { Link } from "@/i18n/navigation";
 import { Card } from "@/components/ui/card";
 import { formatWon } from "@/components/ledger/category-icon";
@@ -51,6 +52,7 @@ export default async function LedgerStatsPage({
   const weekdayShort = t.raw("weekdayShort") as string[];
 
   const supabase = await createClient();
+  await runDueRecurringExpenses(supabase);
   const today = new Date();
   const { start: rangeStart, end: rangeEnd } = rangeBounds(range, today);
   const trendStart = rangeBounds("6m", today).start;

@@ -154,7 +154,7 @@ describe("computeTopExpenses", () => {
 
 describe("computeEngelIndex", () => {
   const mk = (categoryName: string, amount: number) => tx({ categoryName, amount, type: "expense" });
-  it("sums 외식/마트/배달/편의점 over total expense", () => {
+  it("sums 외식/마트·편의점/배달 over total expense", () => {
     const r = computeEngelIndex(
       [mk("외식", 10000), mk("마트", 10000), mk("배달", 5000), mk("편의점", 5000), mk("교통", 70000)],
       "2000-01-01",
@@ -162,6 +162,11 @@ describe("computeEngelIndex", () => {
     );
     expect(r.pct).toBe(30);
     expect(r.band).toBe("high");
+    expect(r.breakdown).toEqual([
+      { name: "외식", amount: 10000 },
+      { name: "마트·편의점", amount: 15000 },
+      { name: "배달", amount: 5000 },
+    ]);
   });
   it("returns null pct with no expense", () => {
     expect(computeEngelIndex([], "2000-01-01", "2999-12-31").pct).toBeNull();

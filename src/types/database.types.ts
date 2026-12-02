@@ -193,6 +193,40 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"recurring_expenses": {
+                  Row: {
+                    "amount": number,"category_id": string,"created_at": string,"day_of_month": number,"id": string,"memo": string | null,"next_due_on": string,"owner_id": string,"payment_method_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"category_id": string,"created_at"?: string,"day_of_month": number,"id"?: string,"memo"?: string | null,"next_due_on": string,"owner_id": string,"payment_method_id"?: string | null
+                  }
+                  Update: {
+                    "amount"?: number,"category_id"?: string,"created_at"?: string,"day_of_month"?: number,"id"?: string,"memo"?: string | null,"next_due_on"?: string,"owner_id"?: string,"payment_method_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "recurring_expenses_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "categories"
+      referencedColumns: ["id"]
+    },
+                    {
+      foreignKeyName: "recurring_expenses_owner_id_fkey"
+      columns: ["owner_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },
+                    {
+      foreignKeyName: "recurring_expenses_payment_method_id_fkey"
+      columns: ["payment_method_id"]
+isOneToOne: false
+      referencedRelation: "payment_methods"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"payment_methods": {
                   Row: {
                     "created_at": string,"icon": string | null,"id": string,"monthly_goal": number | null,"name": string,"owner_id": string,"updated_at": string
@@ -313,6 +347,9 @@ isOneToOne: false
           Functions: {
             "accept_connection_invitation":
 { Args: { "target_invitation_id": string }; Returns: string
+                           },
+"generate_recurring_expenses":
+{ Args: never; Returns: number
                            },
 "is_connection_member":
 { Args: { "target_connection_id": string }; Returns: boolean

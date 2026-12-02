@@ -9,6 +9,7 @@ import { parseMonthParam } from "@/components/calendar/date-locale";
 import { hasConnection, resolvePartnerName } from "@/lib/calendar/partner-name";
 import { resolveMonthlySpendingGoal } from "@/lib/ledger/monthly-goal";
 import { toDateKey } from "@/lib/dates/relative-day";
+import { runDueRecurringExpenses } from "@/lib/ledger/run-recurring";
 
 export default async function LedgerPage({
   searchParams,
@@ -22,6 +23,8 @@ export default async function LedgerPage({
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  // 정기지출: 오늘 기한이 된 항목을 먼저 거래로 만들어 아래 목록에 바로 보이게 한다.
+  if (user) await runDueRecurringExpenses(supabase);
 
   const now = new Date();
   const month = parseMonthParam(monthParam);

@@ -42,6 +42,11 @@ export async function GET(request: Request) {
   const supabase = createServiceClient();
   const now = new Date();
 
+  // 정기지출: 앱을 열지 않은 사용자도 그 날짜에 등록되도록 하루 한 번 전체를 처리한다.
+  // (service role 은 auth.uid() 가 없어 DB 함수가 모든 사용자 것을 처리한다.)
+  const { data: recurringCreated, error: recurringError } = await supabase.rpc("generate_recurring_expenses");
+  if (recurringError) console.error("generate_recurring_expenses failed:", recurringError.message);
+
   const { data: profiles } = await supabase
     .from("profiles")
     .select("id, timezone, telegram_chat_id")
@@ -111,5 +116,5 @@ export async function GET(request: Request) {
     sent++;
   }
 
-  return Response.json({ checked: profiles?.length ?? 0, sent });
+  return Response.json({ checked: profiles?.length ?? 0, sent, recurringCreated: recurringCreated ?? 0 });
 }
