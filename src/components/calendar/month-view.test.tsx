@@ -189,4 +189,16 @@ describe("MonthView event chip truncation", () => {
     expect(screen.getByText("first").className).toContain("truncate");
     expect(screen.getByText("second").className).toContain("truncate");
   });
+
+  it("shows up to 3 events before collapsing the rest into a '+N' count", () => {
+    const events = [1, 2, 3, 4, 5].map((n) =>
+      makeEvent({ id: `event-${n}`, start_at: `2026-10-20T0${n}:00:00.000Z` })
+    );
+    renderMonth(events, { monthViewTimeZone: "UTC", contextTimeZone: "UTC" });
+    expect(screen.getByText("event-1")).toBeInTheDocument();
+    expect(screen.getByText("event-2")).toBeInTheDocument();
+    expect(screen.getByText("event-3")).toBeInTheDocument();
+    expect(screen.queryByText("event-4")).not.toBeInTheDocument();
+    expect(screen.getByText("+2")).toBeInTheDocument();
+  });
 });

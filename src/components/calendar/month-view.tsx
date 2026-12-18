@@ -36,7 +36,7 @@ type EventRow = Database["public"]["Tables"]["events"]["Row"];
 type CategorizedEvent = EventRow & { category: "mine" | "partner" | "shared" };
 type EventSegment = MultiDaySegment & { event: CategorizedEvent };
 
-const MAX_CHIPS = 2;
+const MAX_CHIPS = 3;
 
 function dateKey(day: Date): string {
   return format(day, "yyyy-MM-dd");
