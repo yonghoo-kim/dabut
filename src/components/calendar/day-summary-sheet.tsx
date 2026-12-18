@@ -30,6 +30,12 @@ export type DaySummaryItem = DaySummaryEvent & { visibility: string };
 type OpenDay = (dateKey: string) => void;
 
 const DaySummaryContext = createContext<OpenDay | null>(null);
+const DaySummaryOpenKeyContext = createContext<string | null>(null);
+
+/** The "yyyy-MM-dd" of the day whose summary sheet is currently open, or null. */
+export function useOpenDaySummaryDateKey(): string | null {
+  return useContext(DaySummaryOpenKeyContext);
+}
 
 function parseDateKey(key: string): Date | null {
   const match = key.match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -86,16 +92,18 @@ export function DaySummaryProvider({
 
   return (
     <DaySummaryContext.Provider value={open}>
-      {children}
-      <DaySummarySheet
-        dateKey={dateKey}
-        onClose={close}
-        events={events}
-        currentUserId={currentUserId}
-        partnerName={partnerName}
-        timeZone={timeZone}
-        holidayName={dateKey ? holidays?.get(dateKey) : undefined}
-      />
+      <DaySummaryOpenKeyContext.Provider value={dateKey}>
+        {children}
+        <DaySummarySheet
+          dateKey={dateKey}
+          onClose={close}
+          events={events}
+          currentUserId={currentUserId}
+          partnerName={partnerName}
+          timeZone={timeZone}
+          holidayName={dateKey ? holidays?.get(dateKey) : undefined}
+        />
+      </DaySummaryOpenKeyContext.Provider>
     </DaySummaryContext.Provider>
   );
 }

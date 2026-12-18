@@ -7,13 +7,14 @@ import { HOLIDAY_DECOR } from "./holiday-decor";
 import { holidayTheme, type HolidayThemeKey } from "@/lib/calendar/holiday-theme";
 import { format, isSameDay, isSameMonth } from "date-fns";
 import { getMonthGridDays } from "@/lib/calendar/month-grid";
+import { lunarDateLabel } from "@/lib/calendar/lunar-date";
 import { isDayWithinEvent, isMultiDayEvent } from "@/lib/calendar/day-summary";
 import { assignLanes, computeMultiDaySegments, groupIntoWeeks, type MultiDaySegment } from "@/lib/calendar/multi-day-bars";
 import { Card } from "@/components/ui/card";
 import type { Database } from "@/types/database.types";
 import { CATEGORY_KEY, CHIP_CLASSNAME, DOT_CLASSNAME } from "./category-style";
 import { getDateFnsLocale } from "./date-locale";
-import { DayCellButton, DaySummaryProvider } from "./day-summary-sheet";
+import { DayCellButton, DaySummaryProvider, useOpenDaySummaryDateKey } from "./day-summary-sheet";
 
 const HOLIDAY_ICONS: Record<HolidayThemeKey, LucideIcon> = {
   newYear: Sparkles,
@@ -39,6 +40,25 @@ const MAX_CHIPS = 2;
 
 function dateKey(day: Date): string {
   return format(day, "yyyy-MM-dd");
+}
+
+/** Lunar date, shown only for Sundays, today, and the day whose summary sheet is open — every day would be noisy. */
+function LunarDayLabel({
+  day,
+  cellDateKey,
+  isSunday,
+  isToday,
+}: {
+  day: Date;
+  cellDateKey: string;
+  isSunday: boolean;
+  isToday: boolean;
+}) {
+  const openKey = useOpenDaySummaryDateKey();
+  if (!isSunday && !isToday && openKey !== cellDateKey) return null;
+  const label = lunarDateLabel(day);
+  if (!label) return null;
+  return <span className="-mt-0.5 text-center text-[8px] leading-none text-ink-muted/70">{label}</span>;
 }
 
 function weekdayColor(dayOfWeek: number): string {
@@ -209,6 +229,12 @@ export function MonthView({
                       >
                         {isToday ? tDates("today") : day.getDate()}
                       </span>
+                      <LunarDayLabel
+                        day={day}
+                        cellDateKey={dateKey(day)}
+                        isSunday={day.getDay() === 0}
+                        isToday={isToday}
+                      />
                       {theme && holidayName && (
                         <span
                           className="relative -mt-0.5 truncate text-center text-[9px] font-bold leading-tight"
@@ -226,7 +252,9 @@ export function MonthView({
                               {event.category === "partner" && (
                                 <span aria-hidden className={`mt-0.5 h-1.5 w-1.5 shrink-0 rounded-full ${DOT_CLASSNAME.partner}`} />
                               )}
-                              <span className="line-clamp-2 min-w-0 break-words">{event.title}</span>
+                              <span className={dayEvents.length === 1 ? "min-w-0 break-words" : "min-w-0 truncate"}>
+                                {event.title}
+                              </span>
                             </span>
                           </li>
                         ))}

@@ -1,5 +1,5 @@
 import { render, screen, fireEvent } from "@testing-library/react";
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { NextIntlClientProvider } from "next-intl";
 import { TimezoneProvider } from "@/components/dates/timezone-provider";
 import { MonthView } from "@/components/calendar/month-view";
@@ -142,5 +142,51 @@ describe("MonthView multi-day events", () => {
 
     fireEvent.click(screen.getByLabelText(/10월 18일/));
     expect(screen.queryByText(/~/)).not.toBeInTheDocument();
+  });
+});
+
+describe("MonthView lunar date label", () => {
+  // Oct 20 2026 is a Tuesday (not a Sunday) — its lunar date is "9.10".
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("shows the lunar date for today by default, without opening the sheet", () => {
+    vi.setSystemTime(new Date(2026, 9, 20));
+    renderMonth([], { monthViewTimeZone: "UTC", contextTimeZone: "UTC" });
+    expect(screen.getByText("9.10")).toBeInTheDocument();
+  });
+
+  it("hides the lunar date for an ordinary (non-today, non-Sunday) day until it is opened", () => {
+    vi.setSystemTime(new Date(2026, 9, 1));
+    renderMonth([], { monthViewTimeZone: "UTC", contextTimeZone: "UTC" });
+    expect(screen.queryByText("9.10")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByLabelText(/10월 20일/));
+    expect(screen.getByText("9.10")).toBeInTheDocument();
+  });
+});
+
+describe("MonthView event chip truncation", () => {
+  it("shows a lone event's full title without single-line truncation", () => {
+    const longTitle = "아주아주아주 길고 긴 하나뿐인 일정 제목이라 한 줄에 다 안 들어갈 수도 있음";
+    renderMonth([makeEvent({ id: longTitle, start_at: "2026-10-20T09:00:00.000Z" })], {
+      monthViewTimeZone: "UTC",
+      contextTimeZone: "UTC",
+    });
+    expect(screen.getByText(longTitle).className).not.toContain("truncate");
+  });
+
+  it("truncates each title to a single line when more than one event shares a day", () => {
+    const events = [
+      makeEvent({ id: "first", start_at: "2026-10-20T09:00:00.000Z" }),
+      makeEvent({ id: "second", start_at: "2026-10-20T10:00:00.000Z" }),
+    ];
+    renderMonth(events, { monthViewTimeZone: "UTC", contextTimeZone: "UTC" });
+    expect(screen.getByText("first").className).toContain("truncate");
+    expect(screen.getByText("second").className).toContain("truncate");
   });
 });
