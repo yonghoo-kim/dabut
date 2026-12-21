@@ -87,7 +87,6 @@
     "categoryIcon": "아이콘",
     "deleteConfirm": "한 번 더 누르면 삭제돼요",
     "cancelPayment": "결제취소",
-    "cancelledBadge": "취소된 내역",
     "filterLabel": "카테고리 필터",
     "filterAll": "전체",
     "filterMore": "더보기 +{count}",

@@ -87,7 +87,6 @@
     "categoryIcon": "图标",
     "deleteConfirm": "再点一次即可删除",
     "cancelPayment": "取消支付",
-    "cancelledBadge": "已取消",
     "filterLabel": "分类筛选",
     "filterAll": "全部",
     "filterMore": "更多 +{count}",

@@ -509,7 +509,7 @@ export function LedgerView({
                         canDelete={row.ownerId === currentUserId}
                         deleteLabel={tCommon("delete")}
                         onDelete={() => remove(row.id)}
-                        editHref={`/ledger/${row.id}/edit`}
+                        editHref={cancelled ? undefined : `/ledger/${row.id}/edit`}
                         editLabel={tCommon("edit")}
                         canCancel={!cancelled}
                         cancelLabel={t("cancelPayment")}
@@ -544,14 +544,13 @@ export function LedgerView({
                             >
                               {row.category?.name}
                             </span>
-                            {cancelled ? (
-                              <span className="inline-block rounded-full bg-surface-2 px-1.5 py-px text-[10px] font-semibold text-ink-muted">
-                                {t("cancelledBadge")}
-                              </span>
-                            ) : (
-                              row.memo && <span className="block truncate text-xs text-ink-muted">{row.memo}</span>
-                            )}
+                            {row.memo && <span className="block truncate text-xs text-ink-muted">{row.memo}</span>}
                           </span>
+                          {cancelled && (
+                            <span className="shrink-0 rounded-full bg-surface-2 px-1.5 py-px text-[10px] font-semibold text-ink-muted">
+                              {t("cancelPayment")}
+                            </span>
+                          )}
                           <span
                             className={`shrink-0 text-[15px] font-bold tabular-nums ${
                               cancelled ? "text-ink-muted line-through" : isIncome ? "text-income" : "text-expense"

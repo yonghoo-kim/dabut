@@ -87,7 +87,6 @@
     "categoryIcon": "Icon",
     "deleteConfirm": "Tap again to delete",
     "cancelPayment": "Cancel payment",
-    "cancelledBadge": "Cancelled",
     "filterLabel": "Category filter",
     "filterAll": "All",
     "filterMore": "More +{count}",
