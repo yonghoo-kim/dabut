@@ -1,7 +1,7 @@
 "use client";
 
 import { animate, motion, useMotionValue, useTransform, type PanInfo } from "framer-motion";
-import { Pencil, Trash2 } from "lucide-react";
+import { Ban, Pencil, Trash2 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { REVEAL_WIDTH, resolveSwipeReveal } from "./resolve-swipe-reveal";
@@ -21,6 +21,9 @@ export function SwipeToDelete({
   canDelete = true,
   editHref,
   editLabel,
+  onCancel,
+  cancelLabel,
+  canCancel = false,
   className = "",
   contentClassName = "",
 }: {
@@ -33,10 +36,15 @@ export function SwipeToDelete({
   /** 있으면 삭제 옆에 수정 버튼을 함께 노출. */
   editHref?: string;
   editLabel?: string;
+  /** 있으면 (canCancel이 true일 때) 수정/삭제 사이에 취소 버튼을 노출. 되돌릴 수 없는 동작이라 호출 측에서 확인 후 불러야 함. */
+  onCancel?: () => void;
+  cancelLabel?: string;
+  /** true면 취소 버튼 노출 (onCancel 필요). 기본 false — 거래 내역이 아닌 다른 용도(예: 일정)에서는 의미가 없어서. */
+  canCancel?: boolean;
   className?: string;
   contentClassName?: string;
 }) {
-  const actionCount = (editHref ? 1 : 0) + (canDelete ? 1 : 0);
+  const actionCount = (editHref ? 1 : 0) + (canCancel ? 1 : 0) + (canDelete ? 1 : 0);
   const revealWidth = REVEAL_WIDTH * Math.max(1, actionCount);
   const x = useMotionValue(0);
   const buttonOpacity = useTransform(x, [-revealWidth, -12, 0], [1, 0.4, 0]);
@@ -88,6 +96,22 @@ export function SwipeToDelete({
             <Pencil aria-hidden className="size-5" strokeWidth={2} />
             <span>{editLabel}</span>
           </Link>
+        )}
+        {canCancel && onCancel && (
+          <button
+            type="button"
+            aria-label={cancelLabel}
+            title={cancelLabel}
+            onFocus={() => setOpen(true)}
+            onClick={() => {
+              setOpen(false);
+              onCancel();
+            }}
+            className="flex flex-1 flex-col items-center justify-center gap-0.5 bg-amber-500 text-xs font-semibold text-white"
+          >
+            <Ban aria-hidden className="size-5" strokeWidth={2} />
+            <span>{cancelLabel}</span>
+          </button>
         )}
         {canDelete && (
           <button

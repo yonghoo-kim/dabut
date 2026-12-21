@@ -81,6 +81,7 @@ export default async function LedgerPage({
     occurredAt: row.occurred_at,
     categoryId: row.category_id,
     paymentMethodId: row.payment_method_id,
+    cancelledAt: row.cancelled_at,
     category: (row as unknown as { categories: { name: string; icon: string | null } | null }).categories,
   }));
 

@@ -1,17 +1,22 @@
 import { zonedDateParts, DEFAULT_TIMEZONE } from "@/lib/dates/timezone";
 
-export type NotificationAction = "created" | "updated" | "deleted";
+export type NotificationAction = "created" | "updated" | "deleted" | "cancelled";
 
 const TX_ACTION_NOUN: Record<NotificationAction, string> = {
   created: "발생",
   updated: "수정",
   deleted: "삭제",
+  cancelled: "취소",
 };
 
+// "cancelled" only applies to transactions (결제취소) — events never pass it,
+// but the shared NotificationAction type still needs an entry here to satisfy
+// Record<NotificationAction, string>.
 const EVENT_ACTION_NOUN: Record<NotificationAction, string> = {
   created: "등록",
   updated: "수정",
   deleted: "삭제",
+  cancelled: "취소",
 };
 
 const TYPE_LABEL: Record<"expense" | "income", string> = {

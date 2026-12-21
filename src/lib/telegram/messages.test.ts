@@ -194,6 +194,18 @@ describe("transactionNotificationMessage", () => {
     ).toBe("💸 <b>지출 삭제</b>\n분류: 문화\n금액: 12,000원\n등록: 민지님");
   });
 
+  it("builds a cancelled message", () => {
+    expect(
+      transactionNotificationMessage({
+        action: "cancelled",
+        actorName: "민지",
+        type: "expense",
+        amount: 12000,
+        categoryName: "문화",
+      })
+    ).toBe("💸 <b>지출 취소</b>\n분류: 문화\n금액: 12,000원\n등록: 민지님");
+  });
+
   it("escapes HTML-special characters in actor name, category name, payment method, and a malicious memo", () => {
     expect(
       transactionNotificationMessage({

@@ -10,6 +10,7 @@ import { inputClass } from "@/components/ui/field";
 import { FilterDisclosure } from "@/components/ui/filter-disclosure";
 import { SwipeToDelete } from "@/components/swipe/swipe-to-delete";
 import { useOptimisticRemoval } from "@/components/swipe/use-optimistic-removal";
+import { useOptimisticCancel } from "@/components/swipe/use-optimistic-cancel";
 import { CategoryIcon, formatWon } from "@/components/ledger/category-icon";
 import { OwnershipLegend } from "@/components/ledger/ownership-legend";
 import { BORDER_CLASSNAME } from "@/components/ledger/ownership-style";
@@ -27,7 +28,7 @@ import {
 } from "@/lib/ledger/filter-by-category";
 import { dateGroupLabel } from "@/lib/dates/relative-day";
 import { useTodayKey } from "@/lib/dates/use-today-key";
-import { quickDeleteTransaction } from "@/lib/actions/swipe-delete";
+import { quickDeleteTransaction, cancelTransaction } from "@/lib/actions/swipe-delete";
 
 export type LedgerRow = {
   id: string;
@@ -38,6 +39,8 @@ export type LedgerRow = {
   occurredAt: string;
   categoryId: string;
   paymentMethodId: string | null;
+  /** Set once "결제취소" is used on this row — present but excluded from every total/stat, never un-set. */
+  cancelledAt: string | null;
   category: { name: string; icon: string | null } | null;
 };
 
@@ -143,8 +146,20 @@ export function LedgerView({
   const [goalsOpen, setGoalsOpen] = useState(false);
   const [chipsExpanded, setChipsExpanded] = useState(false);
   const { isRemoved, remove } = useOptimisticRemoval(quickDeleteTransaction, "transactionDeleted");
+  const { isCancelled: isOptimisticallyCancelled, cancel } = useOptimisticCancel(
+    cancelTransaction,
+    "transactionCancelled"
+  );
+  // Server-confirmed (row.cancelledAt) OR optimistically marked just now —
+  // either way, this row must be excluded from every sum/stat below but
+  // still rendered in the list (struck through), never hidden like a delete.
+  const isCancelled = (row: LedgerRow) => row.cancelledAt != null || isOptimisticallyCancelled(row.id);
 
   const liveRows = rows.filter((row) => !isRemoved(row.id));
+  // Cancelled rows deliberately stay in `liveRows`/`filtered`/`groups` below
+  // so they keep rendering in the list (struck through) — only `activeRows`
+  // (and `totals`, filtered the same way) drop them, for every sum/stat.
+  const activeRows = liveRows.filter((row) => !isCancelled(row));
   // All four filter dimensions compose with AND logic: each stage narrows
   // whatever the previous stage kept. Category and payment method are both
   // multi-select (OR within the dimension, AND across dimensions).
@@ -156,8 +171,10 @@ export function LedgerView({
     ),
     searchQuery
   );
-  const unassignedCount = liveRows.filter((row) => row.type === "expense" && row.paymentMethodId == null).length;
-  const totals = calculateMonthlyTotals(filtered.map((row) => ({ type: row.type, amount: row.amount })));
+  const unassignedCount = activeRows.filter((row) => row.type === "expense" && row.paymentMethodId == null).length;
+  const totals = calculateMonthlyTotals(
+    filtered.filter((row) => !isCancelled(row)).map((row) => ({ type: row.type, amount: row.amount }))
+  );
   const groups = groupByOccurredAt(filtered);
 
   function toggleCategory(id: string) {
@@ -177,25 +194,25 @@ export function LedgerView({
     (searchQuery.trim() ? 1 : 0);
 
   // Spend per goal-having payment method, for this calendar month — computed
-  // from the same month-scoped `liveRows` the hero totals use (the ledger
+  // from the same month-scoped `activeRows` the hero totals use (the ledger
   // page only ever fetches the current month), independent of the category
   // filter above (카드실적 tracks the whole month, not a filtered slice).
   const goalItems = useMemo(
     () =>
       paymentMethodGoals.map((method) => ({
         ...method,
-        spent: liveRows
+        spent: activeRows
           .filter((row) => row.paymentMethodId === method.id)
           .reduce((sum, row) => sum + row.amount, 0),
       })),
-    [paymentMethodGoals, liveRows]
+    [paymentMethodGoals, activeRows]
   );
 
   // Whole-month expense total, independent of the category/owner/search
   // filters above — the goal bar tracks the real month, same as 카드실적.
   const monthlyExpenseTotal = useMemo(
-    () => liveRows.filter((row) => row.type === "expense").reduce((sum, row) => sum + row.amount, 0),
-    [liveRows]
+    () => activeRows.filter((row) => row.type === "expense").reduce((sum, row) => sum + row.amount, 0),
+    [activeRows]
   );
   const goalPct =
     monthlySpendingGoal && monthlySpendingGoal > 0 ? (monthlyExpenseTotal / monthlySpendingGoal) * 100 : null;
@@ -461,8 +478,12 @@ export function LedgerView({
                 {/* 그날 수입/지출 요약 */}
                 <span className="flex shrink-0 items-center gap-2 tabular-nums">
                   {(() => {
-                    const income = items.filter((r) => r.type === "income").reduce((sum, r) => sum + r.amount, 0);
-                    const expense = items.filter((r) => r.type === "expense").reduce((sum, r) => sum + r.amount, 0);
+                    const income = items
+                      .filter((r) => r.type === "income" && !isCancelled(r))
+                      .reduce((sum, r) => sum + r.amount, 0);
+                    const expense = items
+                      .filter((r) => r.type === "expense" && !isCancelled(r))
+                      .reduce((sum, r) => sum + r.amount, 0);
                     return (
                       <>
                         {income > 0 && <span className="text-income">+{formatWon(income)}</span>}
@@ -476,6 +497,7 @@ export function LedgerView({
                 {items.map((row) => {
                   const isIncome = row.type === "income";
                   const ownership = categorizeTransaction(row, currentUserId);
+                  const cancelled = isCancelled(row);
                   return (
                     <li
                       key={row.id}
@@ -489,6 +511,9 @@ export function LedgerView({
                         onDelete={() => remove(row.id)}
                         editHref={`/ledger/${row.id}/edit`}
                         editLabel={tCommon("edit")}
+                        canCancel={!cancelled}
+                        cancelLabel={t("cancelPayment")}
+                        onCancel={() => cancel(row.id)}
                         contentClassName="bg-surface"
                       >
                         {/* 탭하면 이 카테고리로 필터 (다시 탭하면 해제). 수정은 왼쪽으로 밀어서. */}
@@ -502,7 +527,9 @@ export function LedgerView({
                             );
                             window.scrollTo({ top: 0, behavior: "smooth" });
                           }}
-                          className="flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-surface-2 active:bg-surface-2"
+                          className={`flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-surface-2 active:bg-surface-2 ${
+                            cancelled ? "opacity-60" : ""
+                          }`}
                         >
                           <span
                             className={`grid size-10 shrink-0 place-items-center rounded-full ${
@@ -512,12 +539,22 @@ export function LedgerView({
                             <CategoryIcon category={row.category} className="size-5" />
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className="block text-[15px] font-semibold text-ink">{row.category?.name}</span>
-                            {row.memo && <span className="block truncate text-xs text-ink-muted">{row.memo}</span>}
+                            <span
+                              className={`block text-[15px] font-semibold text-ink ${cancelled ? "line-through" : ""}`}
+                            >
+                              {row.category?.name}
+                            </span>
+                            {cancelled ? (
+                              <span className="inline-block rounded-full bg-surface-2 px-1.5 py-px text-[10px] font-semibold text-ink-muted">
+                                {t("cancelledBadge")}
+                              </span>
+                            ) : (
+                              row.memo && <span className="block truncate text-xs text-ink-muted">{row.memo}</span>
+                            )}
                           </span>
                           <span
                             className={`shrink-0 text-[15px] font-bold tabular-nums ${
-                              isIncome ? "text-income" : "text-expense"
+                              cancelled ? "text-ink-muted line-through" : isIncome ? "text-income" : "text-expense"
                             }`}
                           >
                             {isIncome ? "+" : "-"}

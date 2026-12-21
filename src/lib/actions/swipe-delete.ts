@@ -99,3 +99,53 @@ export async function quickDeleteTransaction(transactionId: string): Promise<Qui
   revalidatePath("/", "layout");
   return { ok: true };
 }
+
+/**
+ * Soft "결제취소" — sets cancelled_at instead of deleting, so the row stays in
+ * the list (struck through, "취소된 내역" badge) but drops out of every total
+ * and stats computation. Deliberately one-way: there is no un-cancel action,
+ * so the `.is("cancelled_at", null)` guard both prevents re-cancelling an
+ * already-cancelled row and avoids sending a duplicate notification on a
+ * repeated call (e.g. a double-tap).
+ */
+export async function cancelTransaction(transactionId: string): Promise<QuickDeleteResult> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, error: "notAuthenticated" };
+
+  const { data, error } = await supabase
+    .from("transactions")
+    .update({ cancelled_at: new Date().toISOString() })
+    .eq("id", transactionId)
+    .is("cancelled_at", null)
+    .select("connection_id, type, amount, memo, categories(name, icon), payment_methods(name)")
+    .maybeSingle();
+  if (error) {
+    console.error("cancelTransaction failed:", error.message);
+    return { ok: false, error: "failed" };
+  }
+  const row = data as unknown as DeletedTransaction | null;
+  if (!row) return { ok: false, error: "notFound" };
+
+  if (row.connection_id) {
+    await notifyConnectionMembers(supabase, {
+      connectionId: row.connection_id,
+      excludeUserId: user.id,
+      message: transactionNotificationMessage({
+        action: "cancelled",
+        actorName: await resolveActorName(supabase, user),
+        type: row.type as "expense" | "income",
+        amount: Number(row.amount),
+        categoryName: row.categories?.name ?? "",
+        categoryIcon: row.categories?.icon ?? null,
+        paymentMethodName: row.payment_methods?.name ?? null,
+        memo: row.memo,
+      }),
+    });
+  }
+
+  revalidatePath("/", "layout");
+  return { ok: true };
+}

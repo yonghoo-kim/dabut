@@ -64,7 +64,9 @@ export default async function LedgerStatsPage({
       "type, amount, occurred_at, memo, category_id, categories(name, icon), payment_method_id, payment_methods(name, icon)"
     )
     .gte("occurred_at", fetchStart)
-    .lte("occurred_at", rangeEnd);
+    .lte("occurred_at", rangeEnd)
+    // 결제취소된 내역은 통계에서 완전히 제외 (가계부 목록에선 취소선으로 계속 보임).
+    .is("cancelled_at", null);
 
   const transactions: StatsTransaction[] = ((data ?? []) as unknown as Row[]).map((row) => ({
     type: row.type as "expense" | "income",

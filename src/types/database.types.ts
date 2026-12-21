@@ -297,14 +297,14 @@ isOneToOne: true
                   ]
                 },"transactions": {
                   Row: {
-                    "amount": number,"category_id": string,"connection_id": string | null,"created_at": string,"created_by": string,"id": string,"memo": string | null,"occurred_at": string,"owner_id": string,"payment_method_id": string | null,"type": string,"updated_at": string
+                    "amount": number,"cancelled_at": string | null,"category_id": string,"connection_id": string | null,"created_at": string,"created_by": string,"id": string,"memo": string | null,"occurred_at": string,"owner_id": string,"payment_method_id": string | null,"type": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"category_id": string,"connection_id"?: string | null,"created_at"?: string,"created_by": string,"id"?: string,"memo"?: string | null,"occurred_at"?: string,"owner_id": string,"payment_method_id"?: string | null,"type": string,"updated_at"?: string
+                    "amount": number,"cancelled_at"?: string | null,"category_id": string,"connection_id"?: string | null,"created_at"?: string,"created_by": string,"id"?: string,"memo"?: string | null,"occurred_at"?: string,"owner_id": string,"payment_method_id"?: string | null,"type": string,"updated_at"?: string
                   }
                   Update: {
-                    "amount"?: number,"category_id"?: string,"connection_id"?: string | null,"created_at"?: string,"created_by"?: string,"id"?: string,"memo"?: string | null,"occurred_at"?: string,"owner_id"?: string,"payment_method_id"?: string | null,"type"?: string,"updated_at"?: string
+                    "amount"?: number,"cancelled_at"?: string | null,"category_id"?: string,"connection_id"?: string | null,"created_at"?: string,"created_by"?: string,"id"?: string,"memo"?: string | null,"occurred_at"?: string,"owner_id"?: string,"payment_method_id"?: string | null,"type"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
